@@ -1,24 +1,25 @@
-# AGENTS.md — Charter
-
-> Stamp this template for any new project. Replace `PROJECT_NAME` and delete this blockquote.
+# AGENTS.md — libsim
 
 ## What this is
-`PROJECT_NAME` — one sentence. No vendor, chain, or platform assumption in that sentence.
+`libsim` — a composable, deterministic distributed-systems / swarm simulator.
+No LLM, no cloud, no hidden global state.
 
-## Operating principles (non-negotiable)
-1. **Composable** — every capability is a function/CLI subcommand usable in isolation. No god-objects, no hidden global state.
-2. **Model-agnostic** — any LLM/provider is selected via env (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_BASE_URL`, `LLM_API_KEY`). No SDK hardcoded in core logic; adapters live at the edge (`src/providers/`).
-3. **Deployment-agnostic** — runs as a plain process (`python -m src` / `node src`) AND in Docker, with zero code change. No cloud-specific calls in core; cloud bindings are config.
-4. **Evals are the spec** — `evals/` defines correct behavior before code changes. Tests + evals green before merge.
-5. **Simplicity first** — delete > add. Extract a shared module only at ≥2 real call-sites. No speculative abstraction.
-6. **Surgical diffs** — one concern per PR/commit.
+## Operating principles
+1. **Composable** — `World`, `Agent`, `Protocol`, `Channel`, `Clock`, `Recorder`, `Visualizer` are each usable in isolation.
+2. **Model-agnostic** — no LLM or provider lock-in.
+3. **Deployment-agnostic** — runs as `python -m src` or in Docker; the web viewer is an optional extra.
+4. **Evals are the spec** — `evals/eval_sim.py` defines correct behavior before implementation.
+5. **Determinism first** — every run with the same seed must produce the same trace.
+6. **Surgical diffs** — one concern per PR.
 
 ## Layout
-- `src/` — library code, importable. `src/cli.*` — thin CLI over the library.
-- `src/providers/` — swappable adapters (LLM, storage, transport). Core never imports a vendor SDK directly.
-- `tests/` — unit/integration. `evals/` — behavioral golden specs.
-- `.github/workflows/ci.yml` — lint + test + eval, actions SHA-pinned, lockfile committed.
+- `src/core.py` — simulator engine.
+- `src/protocols/` — example algorithms (consensus, flocking, fusion).
+- `src/channels/` — communication models.
+- `src/web.py` — optional Starlette/Leaflet viewer.
+- `evals/` — behavioral golden specs.
+- `tests/` — unit tests for pure functions.
 
 ## Boundaries
-- Secrets via env only; never committed. `.env.example` lists required keys with dummy values.
-- No outward side effects (email/deploy/money/trades) without an explicit human gate.
+- No outward network calls in core.
+- Secrets via env only; `.env.example` lists optional viewer config.

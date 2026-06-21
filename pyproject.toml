@@ -1,17 +1,16 @@
 [project]
-name = "project-name"
-version = "0.0.0"
-description = "Composable, model-agnostic, deployment-agnostic."
+name = "libsim"
+version = "0.1.0"
+description = "Composable, deterministic distributed-systems / swarm simulator."
 requires-python = ">=3.11"
-dependencies = []                      # core has ZERO deps; providers are optional extras
+dependencies = []                      # core has zero deps; web viewer extras are optional
 
 [project.optional-dependencies]
-anthropic = ["anthropic>=0.40"]
-openai = ["openai>=1.40"]
+web = ["starlette>=0.40", "uvicorn>=0.30"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]
-project = "src.__main__:main"
+libsim = "src.__main__:main"
 
 [tool.ruff]
 line-length = 100

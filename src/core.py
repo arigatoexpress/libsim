@@ -1,20 +1,76 @@
-"""Core library — composable, importable, no I/O assumptions.
+"""libsim core — simulator engine (stubs for the evals-first design phase)."""
 
-Every public function here works standalone and is unit-testable without a server,
-a cloud, or a specific model. The CLI and any server are thin wrappers over these.
-"""
 from __future__ import annotations
 
-from .providers.llm import LLM, get_llm
+from dataclasses import dataclass, field
+from typing import Any
 
 
-def summarize(text: str, llm: LLM | None = None) -> str:
-    """Example capability: summarize text. `llm` is injectable for tests/composition.
+@dataclass
+class Clock:
+    """Discrete-event simulation clock."""
 
-    Composable: pass any LLM (or a fake in tests). Model-agnostic: default comes
-    from env via get_llm(). Deployment-agnostic: pure function, no global state.
-    """
-    if not text.strip():
-        return ""
-    llm = llm or get_llm()
-    return llm.complete(f"Summarize in one sentence:\n\n{text}").strip()
+    tick: int = 0
+
+    def advance(self, ticks: int = 1) -> None:
+        raise NotImplementedError
+
+
+@dataclass
+class Agent:
+    """An agent with state, sensors, a mailbox, and a protocol."""
+
+    id: str
+    state: dict[str, Any] = field(default_factory=dict)
+    mailbox: list[dict] = field(default_factory=list)
+    protocol: Any = None
+
+
+@dataclass
+class World:
+    """Container for agents, obstacles, and global state."""
+
+    bounds: tuple[float, float] = (100.0, 100.0)
+    agents: dict[str, Agent] = field(default_factory=dict)
+    global_state: dict[str, Any] = field(default_factory=dict)
+
+    def add(self, agent: Agent) -> None:
+        raise NotImplementedError
+
+
+class Channel:
+    """Base communication model."""
+
+    def deliver(self, sender: str, recipient: str, message: dict, clock: Clock) -> bool:
+        raise NotImplementedError
+
+
+class Recorder:
+    """Append-only trace recorder."""
+
+    def record(self, tick: int, snapshot: dict) -> None:
+        raise NotImplementedError
+
+    def trace(self) -> list[dict]:
+        raise NotImplementedError
+
+
+class Stepper:
+    """Advances a world deterministically."""
+
+    def __init__(
+        self,
+        world: World,
+        channel: Channel,
+        recorder: Recorder | None = None,
+        seed: int = 42,
+    ) -> None:
+        raise NotImplementedError
+
+    def run(self, ticks: int) -> list[dict]:
+        raise NotImplementedError
+
+
+def replay(world: World, trace: list[dict]) -> list[dict]:
+    """Replay a trace and return the new trace for comparison."""
+    raise NotImplementedError

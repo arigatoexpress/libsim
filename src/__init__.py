@@ -1,2 +1,7 @@
-"""PROJECT_NAME — composable, model-agnostic, deployment-agnostic."""
-__version__ = "0.0.0"
+"""libsim — deterministic distributed-systems / swarm simulator."""
+
+from __future__ import annotations
+
+from .core import Agent, Channel, Clock, Recorder, Stepper, World, replay
+
+__all__ = ["Agent", "Channel", "Clock", "Recorder", "Stepper", "World", "replay"]
